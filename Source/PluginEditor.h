@@ -21,20 +21,11 @@ private:
     MasterMeterAudioProcessor& m_processor;
     juce::AudioProcessorValueTreeState* m_apvts = nullptr;
     
-    // 1. Valores atómicos: seguros para compartir entre Audio Thread y UI Thread
     std::atomic<int> m_view {1}; 
     std::atomic<float> m_targetLUFS {-14.0f};
     std::atomic<float> m_toleranceLU {1.0f};
     std::atomic<float> m_tpLimitDBTP {-1.0f};
-    std::atomic<float> m_presetIndex {0.0f};
     std::atomic<bool> m_autoReset {true};
-
-    // Smoothed display values (Atomic)
-    struct SmoothValue {
-        float value = -90.0f;
-        void update (float target) { value = target; }
-        float get() const { return value; }
-    };
 
     std::atomic<float> m_shortTermLUFS {-90.0f};
     std::atomic<float> m_integratedLUFS {-90.0f};
@@ -44,23 +35,19 @@ private:
     std::atomic<float> m_correlation {0.0f};
     std::atomic<float> m_stereoWidth {0.0f};
     std::atomic<float> m_tonalBalance[4];
+    std::atomic<bool> m_tonalInRange[4];
     std::atomic<float> m_spectrum[512];
 
-    // UI Controls (Nativos, sin structs heredados que crashen en Windows)
     juce::TextButton m_viewButtons[3];
     juce::TextButton m_resetButton;
     juce::ToggleButton m_autoResetBox;
-    
-    // Bindings (AudioProcessorValueTreeState::ButtonAttachment is thread-safe in JUCE)
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> m_autoResetAttachment;
 
-    // Paint helpers
+    void drawPanel (juce::Graphics& g, int x, int y, int w, int h, const juce::String& title);
     void drawLufsBar (juce::Graphics& g, float x, float y, float w, float h);
     void drawPeakMeter (juce::Graphics& g, float x, float y, float w, float h);
     void drawVectorscope (juce::Graphics& g, float x, float y, float w, float h);
     void drawSpectrum (juce::Graphics& g, float x, float y, float w, float h);
     void drawTonalBars (juce::Graphics& g, float x, float y, float w, float h);
-    void drawPanel (juce::Graphics& g, int x, int y, int w, int h, const juce::String& title);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MasterMeterEditor)
 };
