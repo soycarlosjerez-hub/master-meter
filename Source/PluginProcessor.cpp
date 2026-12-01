@@ -208,40 +208,60 @@ MasterMeterAudioProcessor::createParameterLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
+    auto floatAttr = juce::AudioParameterFloatAttributes()
+                         .withLabel (" LU")
+                         .withStringFromValueFunction ([] (float v, auto) { return juce::String (v, 1); });
+
     layout.add (std::make_unique<juce::AudioParameterFloat> (
-        "targetLUFS",
+        juce::ParameterID ("targetLUFS", 1),
         "Objetivo LUFS",
         juce::NormalisableRange<float> (-30.0f, -5.0f, 0.1f),
         -14.0f,
-        [] (float value, int) { return juce::String (value, 1); }
+        floatAttr
     ));
 
+    auto tolAttr = juce::AudioParameterFloatAttributes()
+                       .withLabel (" LU")
+                       .withStringFromValueFunction ([] (float v, auto) { return juce::String (v, 1); });
+
     layout.add (std::make_unique<juce::AudioParameterFloat> (
-        "toleranceLU",
+        juce::ParameterID ("toleranceLU", 1),
         "Tolerancia (LU)",
         juce::NormalisableRange<float> (0.5f, 3.0f, 0.1f),
         1.0f,
-        [] (float value, int) { return juce::String (value, 1); }
+        tolAttr
     ));
 
+    auto tpAttr = juce::AudioParameterFloatAttributes()
+                      .withLabel (" dBTP")
+                      .withStringFromValueFunction ([] (float v, auto) { return juce::String (v, 1); });
+
     layout.add (std::make_unique<juce::AudioParameterFloat> (
-        "tpLimitdBTP",
+        juce::ParameterID ("tpLimitdBTP", 1),
         "Límite True Peak (dBTP)",
         juce::NormalisableRange<float> (-3.0f, 0.0f, 0.1f),
         -1.0f,
-        [] (float value, int) { return juce::String (value, 1); }
+        tpAttr
     ));
+
+    auto intAttr = juce::AudioParameterIntAttributes()
+                       .withStringFromValueFunction ([] (int v, auto) { return juce::String (v); });
 
     layout.add (std::make_unique<juce::AudioParameterInt> (
-        "preset",
+        juce::ParameterID ("preset", 1),
         "Preset",
-        0, 4, 0
+        0, 4, 0,
+        intAttr
     ));
 
+    auto boolAttr = juce::AudioParameterBoolAttributes()
+                        .withStringFromValueFunction ([] (bool v, auto) { return juce::String (v ? "Sí" : "No"); });
+
     layout.add (std::make_unique<juce::AudioParameterBool> (
-        "autoReset",
+        juce::ParameterID ("autoReset", 1),
         "Reinicio automático al Play",
-        true
+        true,
+        boolAttr
     ));
 
     return layout;
