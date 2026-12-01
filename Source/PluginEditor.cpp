@@ -466,8 +466,8 @@ void MasterMeterEditor::resized()
 {
     // ── Control bar at the very bottom (buttons + auto-reset) ──
     auto b = getLocalBounds();
-    const int controlBarHeight = 30;
-    auto controlBar = b.withHeight (controlBarHeight).withTrimmedTop (b.getHeight() - controlBarHeight);
+    const int controlBarHeight = 35;
+    auto controlBar = b.removeFromBottom (controlBarHeight);
 
     float btnW = 60.0f, btnGap = 5.0f;
     float totalBtnW = 3.0f * btnW + 2.0f * btnGap;
@@ -482,5 +482,5 @@ void MasterMeterEditor::resized()
 
     int resetBtnX = static_cast<int> (startX + 3.0f * btnW + 3.0f * btnGap);
     m_resetButton.setBounds (resetBtnX, controlBar.getY(), 24, controlBar.getHeight());
-    m_autoResetBox.setBounds (resetBtnX + 28, controlBar.getY(), 100, controlBar.getHeight());
+    m_autoResetBox.setBounds (resetBtnX + 28, controlBar.getY(), 110, controlBar.getHeight());
 }
