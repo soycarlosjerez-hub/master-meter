@@ -63,16 +63,19 @@ MasterMeterAudioProcessor::~MasterMeterAudioProcessor()
 {
 }
 
-void MasterMeterAudioProcessor::prepareToRender (juce::AudioProcessor::RenderParameters parameters)
+void MasterMeterAudioProcessor::prepareToPlay (double sampleRate, int)
 {
-    m_sampleRate = parameters.sampleRate;
+    m_sampleRate = sampleRate;
     m_loudnessMeter.setSampleRate (m_sampleRate);
     m_stereoAnalyzer.setSampleRate (m_sampleRate);
     m_processBlockCount = 0;
     m_isPlaying = false;
+    m_loudnessMeter.reset ();
+    m_peakMeter.reset ();
+    m_stereoAnalyzer.reset ();
 }
 
-void MasterMeterAudioProcessor::releaseResources (juce::AudioProcessor::RenderParameters)
+void MasterMeterAudioProcessor::releaseResources ()
 {
 }
 

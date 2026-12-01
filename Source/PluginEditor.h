@@ -12,7 +12,6 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void timerCallback() override;
-    void parameterChanged (const juce::String&, float) override;
 
     void setView (int viewIndex);
 

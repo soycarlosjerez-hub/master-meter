@@ -100,11 +100,6 @@ void MasterMeterEditor::timerCallback()
     repaint();
 }
 
-void MasterMeterEditor::parameterChanged (const juce::String&, float)
-{
-    // Called on each parameter change — sync UI
-}
-
 // ─── Color helpers ────────────────────────────────────────────
 
 juce::Colour MasterMeterEditor::getLufsColor (float lufs, float target, float tol)
