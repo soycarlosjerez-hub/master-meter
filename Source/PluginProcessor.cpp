@@ -15,10 +15,10 @@ const MasterMeterAudioProcessor::PresetInfo MasterMeterAudioProcessor::presets[5
 
 MasterMeterAudioProcessor::MasterMeterAudioProcessor()
      : AudioProcessor (AudioProcessor::BusesProperties()
-                            .withInput  (AudioProcessor::ChannelSet::stereo(), true)
-                            .withInput  (AudioProcessor::ChannelSet::mono(), true)
-                            .withOutput (AudioProcessor::ChannelSet::stereo(), true)
-                            .withOutput (AudioProcessor::ChannelSet::mono(), true)
+                            .withInput  (AudioChannelSet::stereo(), true)
+                            .withInput  (AudioChannelSet::mono(), true)
+                            .withOutput (AudioChannelSet::stereo(), true)
+                            .withOutput (AudioChannelSet::mono(), true)
                         ),
        m_apvts (*this, nullptr, "params", createParameterLayout())
 {
@@ -52,11 +52,13 @@ void MasterMeterAudioProcessor::releaseResources ()
 
 bool MasterMeterAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
-    if (layouts.getMainBusNumInputChannels() > 2)
+    if (layouts.getMainInputChannelSet() == AudioChannelSet::disabled()
+        || layouts.getMainOutputChannelSet() == AudioChannelSet::disabled())
         return false;
-    if (layouts.getMainBusNumOutputChannels() != layouts.getMainBusNumInputChannels())
+    if (layouts.getMainOutputChannelSet() != AudioChannelSet::mono()
+        && layouts.getMainOutputChannelSet() != AudioChannelSet::stereo())
         return false;
-    return true;
+    return layouts.getMainInputChannelSet() == layouts.getMainOutputChannelSet();
 }
 
 void MasterMeterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
@@ -71,7 +73,7 @@ void MasterMeterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBu
         if (auto* playHead = getPlayHead()) {
             auto pos = playHead->getPosition();
             if (pos.hasValue()) {
-                currentPlaying = pos->isPlaying;
+                currentPlaying = pos->getIsPlaying();
             }
         }
 
@@ -142,7 +144,7 @@ void MasterMeterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBu
         if (channelCount > 1) spectrumData[1] = buffer.getReadPointer (1);
         auto mag = m_stereoAnalyzer.getSpectrum (spectrumData, numSamples, channelCount);
         m_measurements.spectrum.clear();
-        m_measurements.spectrum.addArray (mag.data(), static_cast<int> (mag.size()));
+        m_measurements.addArray (mag.data(), static_cast<int> (mag.size()));
     }
 
     m_measurements.hasAudio = (numSamples > 0);
