@@ -69,9 +69,9 @@ void MasterMeterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBu
         bool currentPlaying = false;
 
         if (auto* playHead = getPlayHead()) {
-            auto state = playHead->getCurrentState();
-            if (state.hasValue()) {
-                currentPlaying = state->isPlaying;
+            auto pos = playHead->getPosition();
+            if (pos.hasValue()) {
+                currentPlaying = pos->isPlaying;
             }
         }
 

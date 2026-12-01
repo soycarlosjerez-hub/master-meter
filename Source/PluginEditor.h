@@ -55,9 +55,9 @@ private:
             setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xFFff3333));
             setColour (juce::TextButton::textColourOffId, juce::Colour (0xFFcccccc));
             setColour (juce::TextButton::textColourOnId, juce::Colour (0xFFFFFFFF));
-        }
-        void buttonClicked() override {
-            if (proc) proc->resetMeasurements();
+            onClick = [this] {
+                if (proc) proc->resetMeasurements();
+            };
         }
         void paintButton (juce::Graphics& g, bool, bool) override {
             float s = getHeight() - 6.0f;
@@ -79,9 +79,9 @@ private:
             setColour (juce::TextButton::buttonColourId, juce::Colour (0xFF2a2a3e));
             setColour (juce::TextButton::textColourOffId, juce::Colour (0xFFaaaaaa));
             setColour (juce::TextButton::textColourOnId, juce::Colour (0xFFFFFFFF));
-        }
-        void buttonClicked() override {
-            if (editor) editor->setView (viewIndex);
+            onClick = [this] {
+                if (editor) editor->setView (viewIndex);
+            };
         }
     };
     ViewButton m_viewButtons[3];
