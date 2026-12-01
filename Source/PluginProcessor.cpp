@@ -69,7 +69,8 @@ void MasterMeterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBu
         bool currentPlaying = false;
 
         if (auto* playHead = getPlayHead()) {
-            if (auto* state = playHead->getCurrentState()) {
+            auto state = playHead->getCurrentState();
+            if (state.hasValue()) {
                 currentPlaying = state->isPlaying;
             }
         }
@@ -207,59 +208,45 @@ MasterMeterAudioProcessor::createParameterLayout()
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
     layout.add (std::make_unique<juce::AudioParameterFloat> (
-        juce::AudioParameterFloat::Options()
-            .withName ("Objetivo LUFS")
-            .withMinimum (-30.0f)
-            .withMaximum (-5.0f)
-            .withStep (0.1f)
-            .withLabel (" LU")
-            .withStateParameterSegment (0)
-            .withSegmentIndex (0),
+        "targetLUFS",
+        "Objetivo LUFS",
+        juce::NormalisableRange<float> (-30.0f, -5.0f, 0.1f),
         -14.0f,
         [] (float value, int) { return juce::String (value, 1); }
     ));
 
     layout.add (std::make_unique<juce::AudioParameterFloat> (
-        juce::AudioParameterFloat::Options()
-            .withName ("Tolerancia (LU)")
-            .withMinimum (0.5f)
-            .withMaximum (3.0f)
-            .withStep (0.1f)
-            .withLabel (" LU"),
+        "toleranceLU",
+        "Tolerancia (LU)",
+        juce::NormalisableRange<float> (0.5f, 3.0f, 0.1f),
         1.0f,
         [] (float value, int) { return juce::String (value, 1); }
     ));
 
     layout.add (std::make_unique<juce::AudioParameterFloat> (
-        juce::AudioParameterFloat::Options()
-            .withName ("Límite True Peak (dBTP)")
-            .withMinimum (-3.0f)
-            .withMaximum (0.0f)
-            .withStep (0.1f)
-            .withLabel (" dBTP"),
+        "tpLimitdBTP",
+        "Límite True Peak (dBTP)",
+        juce::NormalisableRange<float> (-3.0f, 0.0f, 0.1f),
         -1.0f,
         [] (float value, int) { return juce::String (value, 1); }
     ));
 
     layout.add (std::make_unique<juce::AudioParameterInt> (
-        juce::AudioParameterInt::Options()
-            .withName ("Preset")
-            .withMinimum (0)
-            .withMaximum (4)
-            .withDefaultIndex (0),
-        0
+        "preset",
+        "Preset",
+        0, 4, 0
     ));
 
     layout.add (std::make_unique<juce::AudioParameterBool> (
-        juce::AudioParameterBool::Options()
-            .withName ("Reinicio automático al Play"),
+        "autoReset",
+        "Reinicio automático al Play",
         true
     ));
 
     return layout;
 }
 
-juce::AudioProcessorEditor* MasterMeterAudioProcessor::createEditorReturningNonPointerType()
+juce::AudioProcessorEditor* MasterMeterAudioProcessor::createEditor ()
 {
     return new MasterMeterEditor (*this);
 }

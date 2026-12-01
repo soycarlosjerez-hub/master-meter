@@ -21,7 +21,7 @@ MasterMeterEditor::MasterMeterEditor (MasterMeterAudioProcessor& p)
         m_viewButtons[i].editor = this;
         m_viewButtons[i].viewIndex = i;
         m_viewButtons[i].setButtonText (viewNames[i]);
-        m_viewButtons[i].setToggleState (i == m_view, NotificationType::sendNotification);
+        m_viewButtons[i].setToggleState (i == m_view, sendNotification);
         addAndMakeVisible (m_viewButtons[i]);
     }
 
@@ -46,7 +46,7 @@ void MasterMeterEditor::setView (int viewIndex)
     m_view = viewIndex;
 
     for (int i = 0; i < 3; i++) {
-        m_viewButtons[i].setToggleState (i == viewIndex, juce::sendNotification);
+        m_viewButtons[i].setToggleState (i == viewIndex, sendNotification);
     }
 
     switch (viewIndex) {
@@ -84,7 +84,7 @@ void MasterMeterEditor::timerCallback()
     m_presetIndex = static_cast<int> (m_apvts->getRawParameterValue ("preset")->load());
 
     // Update checkbox
-    m_autoResetBox.setState (static_cast<int> (m_processor.getAutomatedReset()));
+    m_autoResetBox.setToggleState (m_processor.getAutomatedReset(), sendNotification);
 
     // Smoothed values
     m_shortTermLUFS.update();

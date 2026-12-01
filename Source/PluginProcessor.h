@@ -42,8 +42,7 @@ public:
     bool getAutomatedReset() const { return m_automatedReset; }
     void setAutomatedReset (bool val) { m_automatedReset = val; }
 
-    // Editor factory (JUCE 8 name)
-    juce::AudioProcessorEditor* createEditorReturningNonPointerType();
+    juce::AudioProcessorEditor* createEditor () override;
 
     // Presets
     struct PresetInfo {
