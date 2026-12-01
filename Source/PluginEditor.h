@@ -51,20 +51,16 @@ private:
     juce::TextButton m_resetButton;
     juce::ToggleButton m_autoResetBox;
     
-    // 2. Bindings seguros (Thread-safe)
-    std::unique_ptr<juce::Button::ButtonAttachment> m_autoResetAttachment;
-    std::unique_ptr<juce::Button::ButtonAttachment> m_presetAttachment;
+    // Bindings (AudioProcessorValueTreeState::ButtonAttachment is thread-safe in JUCE)
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> m_autoResetAttachment;
 
-    // Layout helpers
-    juce::FlexBox m_layout;
-    
     // Paint helpers
     void drawLufsBar (juce::Graphics& g, float x, float y, float w, float h);
     void drawPeakMeter (juce::Graphics& g, float x, float y, float w, float h);
     void drawVectorscope (juce::Graphics& g, float x, float y, float w, float h);
     void drawSpectrum (juce::Graphics& g, float x, float y, float w, float h);
     void drawTonalBars (juce::Graphics& g, float x, float y, float w, float h);
-    void drawPanel (juce::Graphics& g, juce::Rectangle<float> r, const juce::String& title);
+    void drawPanel (juce::Graphics& g, int x, int y, int w, int h, const juce::String& title);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MasterMeterEditor)
 };
