@@ -1,3 +1,4 @@
+#define _USE_MATH_DEFINES
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -14,43 +15,13 @@ const MasterMeterAudioProcessor::PresetInfo MasterMeterAudioProcessor::presets[5
 
 MasterMeterAudioProcessor::MasterMeterAudioProcessor()
      : AudioProcessor (AudioProcessor::BusesProperties()
-                           .withInput  ("Input",  AudioChannelSet::stereo())
-                           .withInput  ("Input",  AudioChannelSet::mono())
-                           .withOutput ("Output", AudioChannelSet::stereo())
-                           .withOutput ("Output", AudioChannelSet::mono())
-                        )
+                            .withInput  (AudioProcessor::ChannelSet::stereo(), true)
+                            .withInput  (AudioProcessor::ChannelSet::mono(), true)
+                            .withOutput (AudioProcessor::ChannelSet::stereo(), true)
+                            .withOutput (AudioProcessor::ChannelSet::mono(), true)
+                        ),
+       m_apvts (*this, nullptr, "params", createParameterLayout())
 {
-    m_apvts = AudioProcessorValueTreeState (*this, nullptr, "params", createParameterLayout());
-
-    m_targetParam = std::make_unique<AudioParameterFloat> (
-        "targetLUFS", "Objetivo LUFS",
-        NormalizableRange (-30.0f, -5.0f, 0.1f), -14.0f,
-        " LU", juce::AudioProcessorValueTreeState::ParameterCategory::loudness,
-        [] (float value, int) { return String (value, 1); }
-    );
-
-    m_toleranceParam = std::make_unique<AudioParameterFloat> (
-        "toleranceLU", "Tolerancia (LU)",
-        NormalizableRange (0.5f, 3.0f, 0.1f), 1.0f,
-        " LU", juce::AudioProcessorValueTreeState::ParameterCategory::generic,
-        [] (float value, int) { return String (value, 1); }
-    );
-
-    m_tpLimitParam = std::make_unique<AudioParameterFloat> (
-        "tpLimitdBTP", "Límite True Peak (dBTP)",
-        NormalizableRange (-3.0f, 0.0f, 0.1f), -1.0f,
-        " dBTP", juce::AudioProcessorValueTreeState::ParameterCategory::generic,
-        [] (float value, int) { return String (value, 1); }
-    );
-
-    m_presetParam = std::make_unique<AudioParameterInt> (
-        "preset", "Preset", 0, 4, 0
-    );
-
-    m_autoResetParam = std::make_unique<AudioParameterBool> (
-        "autoReset", "Reinicio automático al Play", true
-    );
-
     // Apply default preset
     applyPreset (0);
 
@@ -81,17 +52,15 @@ void MasterMeterAudioProcessor::releaseResources ()
 
 bool MasterMeterAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
-    if (layouts.getMainInputChannelCount() > 2)
+    if (layouts.getMainBusNumInputChannels() > 2)
         return false;
-    if (layouts.getMainOutputChannelCount() != layouts.getMainInputChannelCount())
+    if (layouts.getMainBusNumOutputChannels() != layouts.getMainBusNumInputChannels())
         return false;
     return true;
 }
 
 void MasterMeterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
 {
-    juce::ScopedDenormalBlocker noDenormals;
-
     int numSamples = buffer.getNumSamples();
     int numChannels = buffer.getNumChannels();
 
@@ -99,11 +68,9 @@ void MasterMeterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBu
     if (m_automatedReset) {
         bool currentPlaying = false;
 
-        auto* playHead = getPlayHead();
-        if (playHead) {
-            PlayHead::State state;
-            if (playHead->getState (state) && state.isPlaying) {
-                currentPlaying = true;
+        if (auto* playHead = getPlayHead()) {
+            if (auto* state = playHead->getCurrentState()) {
+                currentPlaying = state->isPlaying;
             }
         }
 
@@ -158,11 +125,11 @@ void MasterMeterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBu
     m_measurements.samplePeak = m_peakMeter.getSamplePeak();
     m_measurements.truePeak = m_peakMeter.getTruePeak();
 
-    auto& sf = m_stereoAnalyzer.getStereoField();
+    const auto& sf = m_stereoAnalyzer.getStereoField();
     m_measurements.correlation = sf.correlation;
     m_measurements.stereoWidth = sf.width;
 
-    auto& tb = m_stereoAnalyzer.getTonalBalance();
+    const auto& tb = m_stereoAnalyzer.getTonalBalance();
     for (int i = 0; i < 4; i++) {
         m_measurements.tonalBalance[i] = tb.bandDB[i];
         m_measurements.tonalInRange[i] = tb.inRange[i];
@@ -228,10 +195,10 @@ void MasterMeterAudioProcessor::applyPreset (int index)
 {
     if (index < 0 || index >= 5) return;
 
-    m_targetParam->setValueNotifyingHost (static_cast<float> (presets[index].targetLUFS));
-    m_toleranceParam->setValueNotifyingHost (static_cast<float> (presets[index].toleranceLU));
-    m_tpLimitParam->setValueNotifyingHost (static_cast<float> (presets[index].tpLimitdBTP));
-    m_presetParam->setValueNotifyingHost (static_cast<float> (index));
+    m_apvts.getParameter ("targetLUFS")->setValueNotifyingHost (static_cast<float> (presets[index].targetLUFS));
+    m_apvts.getParameter ("toleranceLU")->setValueNotifyingHost (static_cast<float> (presets[index].toleranceLU));
+    m_apvts.getParameter ("tpLimitdBTP")->setValueNotifyingHost (static_cast<float> (presets[index].tpLimitdBTP));
+    m_apvts.getParameter ("preset")->setValueNotifyingHost (static_cast<float> (index));
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout
@@ -239,33 +206,54 @@ MasterMeterAudioProcessor::createParameterLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
-    layout.add (std::make_unique<AudioParameterFloat> (
-        "targetLUFS", "Objetivo LUFS",
-        NormalizableRange (-30.0f, -5.0f, 0.1f), -14.0f,
-        " LU", juce::AudioProcessorValueTreeState::ParameterCategory::loudness,
-        [] (float value, int) { return String (value, 1); }
+    layout.add (std::make_unique<juce::AudioParameterFloat> (
+        juce::AudioParameterFloat::Options()
+            .withName ("Objetivo LUFS")
+            .withMinimum (-30.0f)
+            .withMaximum (-5.0f)
+            .withStep (0.1f)
+            .withLabel (" LU")
+            .withStateParameterSegment (0)
+            .withSegmentIndex (0),
+        -14.0f,
+        [] (float value, int) { return juce::String (value, 1); }
     ));
 
-    layout.add (std::make_unique<AudioParameterFloat> (
-        "toleranceLU", "Tolerancia (LU)",
-        NormalizableRange (0.5f, 3.0f, 0.1f), 1.0f,
-        " LU", juce::AudioProcessorValueTreeState::ParameterCategory::generic,
-        [] (float value, int) { return String (value, 1); }
+    layout.add (std::make_unique<juce::AudioParameterFloat> (
+        juce::AudioParameterFloat::Options()
+            .withName ("Tolerancia (LU)")
+            .withMinimum (0.5f)
+            .withMaximum (3.0f)
+            .withStep (0.1f)
+            .withLabel (" LU"),
+        1.0f,
+        [] (float value, int) { return juce::String (value, 1); }
     ));
 
-    layout.add (std::make_unique<AudioParameterFloat> (
-        "tpLimitdBTP", "Límite True Peak (dBTP)",
-        NormalizableRange (-3.0f, 0.0f, 0.1f), -1.0f,
-        " dBTP", juce::AudioProcessorValueTreeState::ParameterCategory::generic,
-        [] (float value, int) { return String (value, 1); }
+    layout.add (std::make_unique<juce::AudioParameterFloat> (
+        juce::AudioParameterFloat::Options()
+            .withName ("Límite True Peak (dBTP)")
+            .withMinimum (-3.0f)
+            .withMaximum (0.0f)
+            .withStep (0.1f)
+            .withLabel (" dBTP"),
+        -1.0f,
+        [] (float value, int) { return juce::String (value, 1); }
     ));
 
-    layout.add (std::make_unique<AudioParameterInt> (
-        "preset", "Preset", 0, 4, 0
+    layout.add (std::make_unique<juce::AudioParameterInt> (
+        juce::AudioParameterInt::Options()
+            .withName ("Preset")
+            .withMinimum (0)
+            .withMaximum (4)
+            .withDefaultIndex (0),
+        0
     ));
 
-    layout.add (std::make_unique<AudioParameterBool> (
-        "autoReset", "Reinicio automático al Play", true
+    layout.add (std::make_unique<juce::AudioParameterBool> (
+        juce::AudioParameterBool::Options()
+            .withName ("Reinicio automático al Play"),
+        true
     ));
 
     return layout;

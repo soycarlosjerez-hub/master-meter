@@ -31,6 +31,8 @@ juce_add_plugin(MasterMeter
 target_sources(MasterMeter PRIVATE ${MASTER_PLUGIN_SOURCES} ${MASTER_DSP_SOURCES})
 target_include_directories(MasterMeter PRIVATE Source)
 
+target_compile_definitions(MasterMeter PRIVATE _USE_MATH_DEFINES)
+
 # ---- DSP Tests (native C++ only, no JUCE) ----
 add_executable(MasterMeter_tests Tests/dsp_test.cpp)
 target_include_directories(MasterMeter_tests PRIVATE Source)

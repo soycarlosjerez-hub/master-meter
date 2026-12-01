@@ -1,3 +1,4 @@
+#define _USE_MATH_DEFINES
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "Dsp/LoudnessMeter.h"
@@ -65,11 +66,6 @@ private:
     Measurements m_measurements;
 
     juce::AudioProcessorValueTreeState m_apvts;
-    std::unique_ptr<juce::AudioParameterFloat> m_targetParam;
-    std::unique_ptr<juce::AudioParameterFloat> m_toleranceParam;
-    std::unique_ptr<juce::AudioParameterFloat> m_tpLimitParam;
-    std::unique_ptr<juce::AudioParameterInt> m_presetParam;
-    std::unique_ptr<juce::AudioParameterBool> m_autoResetParam;
 
     double m_sampleRate = 48000.0;
     int m_processBlockCount = 0;
