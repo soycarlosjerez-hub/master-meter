@@ -44,15 +44,9 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y g++ cmake make unzip libx11-dev libxrandr-dev libxinerama-dev
+        sudo apt-get install -y g++ cmake make
 
-    - name: Download JUCE for tests
-      run: |
-        wget -q https://github.com/juce-framework/JUCE/archive/refs/tags/8.0.6.zip -O JUCE.zip
-        unzip -q JUCE.zip
-        mv JUCE-8.0.6 JUCE
-
-    - name: Configure and build tests
+    - name: Configure and build tests (pure C++ DSP, no JUCE needed)
       run: |
         cmake -B tests_build -DCMAKE_BUILD_TYPE=Debug
         cmake --build tests_build --target MasterMeter_tests
