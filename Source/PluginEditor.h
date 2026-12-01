@@ -21,7 +21,7 @@ private:
     MasterMeterAudioProcessor& m_processor;
     juce::AudioProcessorValueTreeState* m_apvts = nullptr;
     
-    std::atomic<int> m_view {1}; 
+    int m_view = 1;
     std::atomic<float> m_targetLUFS {-14.0f};
     std::atomic<float> m_toleranceLU {1.0f};
     std::atomic<float> m_tpLimitDBTP {-1.0f};
