@@ -15,14 +15,12 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: 'true'
 
     - name: Configure CMake
       run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{matrix.config}}
 
     - name: Build
-      run: cmake --build ${{github.workspace}}/build --config ${{matrix.config}} --target MasterMeter
+      run: cmake --build ${{github.workspace}}/build --config ${{matrix.config}} --target MasterMeter -- /maxcpmcount:4
 
     - name: Upload VST3 artifact
       uses: actions/upload-artifact@v4
@@ -44,5 +42,5 @@ jobs:
       run: |
         mkdir tests_build && cd tests_build
         cmake -DCMAKE_BUILD_TYPE=Debug ..
-        cmake --build . --target MasterMeter_tests
+        cmake --build . --target MasterMeter_tests -- -j$(nproc)
         ./MasterMeter_tests

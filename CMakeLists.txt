@@ -7,11 +7,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(FetchContent)
+
 FetchContent_Declare(
   juce
   GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
   GIT_TAG        juce-8.0.6
 )
+
 FetchContent_MakeAvailable(juce)
 
 set(MASTER_PLUGIN_SOURCES
@@ -26,16 +28,17 @@ set(MASTER_DSP_SOURCES
 )
 
 juce_add_plugin(MasterMeter
-    PLUGIN_NAME "MasterMeter"
-    MANUFACTURER_NAME "AlfredoProLLC"
-    PLUGIN_CODE "MaMe"
-    IS_SYNTH false
-    VST3_CAN_REPLACE_VST2 false
+    PLUGIN_NAME    "MasterMeter"
+    MANUFACTURER   "AlfredoProLLC"
+    PLUGIN_CODE    "MaMe"
+    IS_SYNTH       false
+    VST3_CAN_REPLACE_VST2  false
 )
 
 target_sources(MasterMeter PRIVATE ${MASTER_PLUGIN_SOURCES} ${MASTER_DSP_SOURCES})
 target_include_directories(MasterMeter PRIVATE Source)
 
+# ---- DSP Tests (native C++ only, no JUCE) ----
 add_executable(MasterMeter_tests Tests/dsp_test.cpp)
 target_include_directories(MasterMeter_tests PRIVATE Source)
 target_compile_options(MasterMeter_tests PRIVATE -Wall -Wextra -Wno-unused-parameter)
