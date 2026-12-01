@@ -13,42 +13,33 @@ const MasterMeterAudioProcessor::PresetInfo MasterMeterAudioProcessor::presets[5
 };
 
 MasterMeterAudioProcessor::MasterMeterAudioProcessor()
-#ifndef JUCE_PLUGINHOST_VST3
      : AudioProcessor (AudioProcessor::BusesProperties()
-#if ! JUCE_PLUGINHOST_VST3
-                           , 2,  // number of input buses
-                           2    // number of output buses
-#endif
-                           )
-#else
-     : AudioProcessor ( AudioProcessor::BusesProperties()
-                           .withInput ("Entrada", AudioChannelSet::stereo(), true)
-                           .withInput ("Entrada", AudioChannelSet::mono(), true)
-                           .withOutput ("Salida", AudioChannelSet::stereo())
-                           .withOutput ("Salida", AudioChannelSet::mono())
-                       )
-#endif
+                           .withInput  ("Input",  AudioChannelSet::stereo())
+                           .withInput  ("Input",  AudioChannelSet::mono())
+                           .withOutput ("Output", AudioChannelSet::stereo())
+                           .withOutput ("Output", AudioChannelSet::mono())
+                        )
 {
     m_apvts = AudioProcessorValueTreeState (*this, nullptr, "params", createParameterLayout());
 
     m_targetParam = std::make_unique<AudioParameterFloat> (
         "targetLUFS", "Objetivo LUFS",
         NormalizableRange (-30.0f, -5.0f, 0.1f), -14.0f,
-        " LU", AudioParameterFloat::Category_loudness,
+        " LU", juce::AudioProcessorValueTreeState::ParameterCategory::loudness,
         [] (float value, int) { return String (value, 1); }
     );
 
     m_toleranceParam = std::make_unique<AudioParameterFloat> (
         "toleranceLU", "Tolerancia (LU)",
         NormalizableRange (0.5f, 3.0f, 0.1f), 1.0f,
-        " LU", AudioParameterFloat::Category_generic,
+        " LU", juce::AudioProcessorValueTreeState::ParameterCategory::generic,
         [] (float value, int) { return String (value, 1); }
     );
 
     m_tpLimitParam = std::make_unique<AudioParameterFloat> (
         "tpLimitdBTP", "Límite True Peak (dBTP)",
         NormalizableRange (-3.0f, 0.0f, 0.1f), -1.0f,
-        " dBTP", AudioParameterFloat::Category_generic,
+        " dBTP", juce::AudioProcessorValueTreeState::ParameterCategory::generic,
         [] (float value, int) { return String (value, 1); }
     );
 
@@ -248,21 +239,21 @@ MasterMeterAudioProcessor::createParameterLayout()
     layout.add (std::make_unique<AudioParameterFloat> (
         "targetLUFS", "Objetivo LUFS",
         NormalizableRange (-30.0f, -5.0f, 0.1f), -14.0f,
-        " LU", AudioParameterFloat::Category_loudness,
+        " LU", juce::AudioProcessorValueTreeState::ParameterCategory::loudness,
         [] (float value, int) { return String (value, 1); }
     ));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         "toleranceLU", "Tolerancia (LU)",
         NormalizableRange (0.5f, 3.0f, 0.1f), 1.0f,
-        " LU", AudioParameterFloat::Category_generic,
+        " LU", juce::AudioProcessorValueTreeState::ParameterCategory::generic,
         [] (float value, int) { return String (value, 1); }
     ));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         "tpLimitdBTP", "Límite True Peak (dBTP)",
         NormalizableRange (-3.0f, 0.0f, 0.1f), -1.0f,
-        " dBTP", AudioParameterFloat::Category_generic,
+        " dBTP", juce::AudioProcessorValueTreeState::ParameterCategory::generic,
         [] (float value, int) { return String (value, 1); }
     ));
 
