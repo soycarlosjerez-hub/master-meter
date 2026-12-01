@@ -254,7 +254,7 @@ juce::AudioProcessorEditor* MasterMeterAudioProcessor::createEditor ()
 
 const juce::String MasterMeterAudioProcessor::getName() const
 {
-    return juce::String (AudioProcessor::getPluginName());
+    return "MasterMeter";
 }
 
 double MasterMeterAudioProcessor::getTailLengthSeconds() const
@@ -305,19 +305,20 @@ void MasterMeterAudioProcessor::changeProgramName (int, const juce::String&)
 
 void MasterMeterAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
-    std::unique_ptr<juce::XmlElement> xml (m_apvts.state.createXml());
-    if (xml.get() != nullptr) {
-        xml->setAttribute ("version", getVersion());
-        xml->toBinary (destData);
-    }
+    auto state = m_apvts.copyState();
+    juce::String text = state.createXml()->toString (true);
+    destData.append (text.toUTF8(), text.getNumBytesAsUTF8());
 }
 
 void MasterMeterAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
-    juce::OwnedArray<juce::XmlElement> xmls;
-    juce::parseXmlData (data, sizeInBytes, xmls);
-    if (xmls.size() > 0) {
-        m_apvts.replaceState (std::unique_ptr<juce::XmlElement> (xmls[0]));
+    juce::String xmlData (static_cast<const char*>(data), sizeInBytes);
+    auto xml = juce::XmlDocument::parse (xmlData);
+    if (xml.get() != nullptr) {
+        auto state = juce::ValueTree::fromXml (*xml);
+        if (state.isValid()) {
+            m_apvts.replaceState (state);
+        }
     }
 }
 
