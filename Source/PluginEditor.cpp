@@ -27,6 +27,7 @@ MasterMeterEditor::MasterMeterEditor (MasterMeterAudioProcessor& p)
 
     // Auto-reset checkbox
     m_autoResetBox.setButtonText ("Auto reset");
+    m_autoResetBox.setClickingTogglesState (true);
     addAndMakeVisible (m_autoResetBox);
 
     // Start timer at 30 Hz
@@ -428,14 +429,11 @@ void MasterMeterEditor::paintStandard (juce::Graphics& g)
     float startX = getLocalBounds().getWidth() / 2.0f - totalBtnW / 2.0f;
 
     for (int i = 0; i < 3; i++) {
-        m_viewButtons[i].setTopLeftPosition ((int) startX, 22);
-        m_viewButtons[i].setSize ((int) btnW, 20);
+        m_viewButtons[i].setBounds ((int) startX, 22, (int) btnW, 20);
     }
-    m_resetButton.setTopLeftPosition ((int) (startX + 3 * btnW + 3 * btnGap), 22);
-    m_resetButton.setSize (24, 20);
-    m_autoResetBox.setTopLeftPosition ((int) (startX + 3 * btnW + 3 * btnGap + 28), 22);
-    m_autoResetBox.setSize (100, 20);
-    m_autoResetBox.setState (static_cast<int> (m_processor.getAutomatedReset()));
+    m_resetButton.setBounds ((int) (startX + 3 * btnW + 3 * btnGap), 22, 24, 20);
+    m_autoResetBox.setBounds ((int) (startX + 3 * btnW + 3 * btnGap + 28), 22, 100, 20);
+    m_autoResetBox.setToggleState (m_processor.getAutomatedReset(), juce::sendNotification);
 }
 
 // ─── paint: Precision ──────────────────────────────────────

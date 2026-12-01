@@ -12,6 +12,7 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void timerCallback() override;
+    void parameterChanged (const juce::String&, float) override;
 
     void setView (int viewIndex);
 
@@ -51,19 +52,19 @@ private:
         MasterMeterAudioProcessor* proc = nullptr;
         ResetButton() {
             setButtonText ("R");
-            setColour (juce::TextButton::buttonColourId, juce::Colours (0xFF404060));
-            setColour (juce::TextButton::buttonOnColourId, juce::Colours (0xFFff3333));
-            setColour (juce::TextButton::textColourOffId, juce::Colours (0xFFcccccc));
-            setColour (juce::TextButton::textColourOnId, juce::Colours (0xFFFFFFFF));
+            setColour (juce::TextButton::buttonColourId, juce::Colour (0xFF404060));
+            setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xFFff3333));
+            setColour (juce::TextButton::textColourOffId, juce::Colour (0xFFcccccc));
+            setColour (juce::TextButton::textColourOnId, juce::Colour (0xFFFFFFFF));
         }
         void buttonClicked() override {
             if (proc) proc->resetMeasurements();
         }
         void paintButton (juce::Graphics& g, bool, bool) override {
             float s = getHeight() - 6.0f;
-            g.setColour (juce::Colours (0xFF404060));
+            g.setColour (juce::Colour (0xFF404060));
             g.fillEllipse (getLocalBounds().toFloat().reduced (3.0f));
-            g.setColour (juce::Colours (0xFFcccccc));
+            g.setColour (juce::Colour (0xFFcccccc));
             g.setFont (s * 0.7f);
             g.drawText ("R", getLocalBounds().toFloat(), juce::Justification::centred, true);
         }
@@ -76,9 +77,9 @@ private:
         MasterMeterEditor* editor = nullptr;
         int viewIndex = 0;
         ViewButton() {
-            setColour (juce::TextButton::buttonColourId, juce::Colours (0xFF2a2a3e));
-            setColour (juce::TextButton::textColourOffId, juce::Colours (0xFFaaaaaa));
-            setColour (juce::TextButton::textColourOnId, juce::Colours (0xFFFFFFFF));
+            setColour (juce::TextButton::buttonColourId, juce::Colour (0xFF2a2a3e));
+            setColour (juce::TextButton::textColourOffId, juce::Colour (0xFFaaaaaa));
+            setColour (juce::TextButton::textColourOnId, juce::Colour (0xFFFFFFFF));
         }
         void buttonClicked() override {
             if (editor) editor->setView (viewIndex);
@@ -87,7 +88,7 @@ private:
     ViewButton m_viewButtons[3];
 
     // Auto-reset checkbox
-    juce::CheckBox m_autoResetBox;
+    juce::ToggleButton m_autoResetBox;
 
     // Draw helpers
     void drawLufsBar (juce::Graphics& g, float x, float y, float w, float h);
