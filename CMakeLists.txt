@@ -9,7 +9,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # ---- DSP Tests (native C++ only, no JUCE) ----
 add_executable(MasterMeter_tests Tests/dsp_test.cpp)
 target_include_directories(MasterMeter_tests PRIVATE Source)
-target_compile_options(MasterMeter_tests PRIVATE -Wall -Wextra -Wno-unused-parameter)
+target_compile_options(MasterMeter_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wno-unused-parameter>
+    $<$<CXX_COMPILER_ID:MSVC>:/W3>
+)
 
 # ---- JUCE Plugin Build (only if JUCE directory exists) ----
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE")
