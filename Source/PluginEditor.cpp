@@ -16,11 +16,12 @@ MasterMeterEditor::MasterMeterEditor (MasterMeterAudioProcessor& p)
     addAndMakeVisible (m_resetButton);
 
     // View buttons
+    const char* viewNames[] = { "Mín", "Estándar", "Precisión" };
     for (int i = 0; i < 3; i++) {
         m_viewButtons[i].editor = this;
         m_viewButtons[i].viewIndex = i;
-        m_viewButtons[i].setButtonText ({ "Mín", "Estándar", "Precisión" }[i]);
-        m_viewButtons[i].setToggleState (i == m_view, juce::sendNotification);
+        m_viewButtons[i].setButtonText (viewNames[i]);
+        m_viewButtons[i].setToggleState (i == m_view, NotificationType::sendNotification);
         addAndMakeVisible (m_viewButtons[i]);
     }
 
