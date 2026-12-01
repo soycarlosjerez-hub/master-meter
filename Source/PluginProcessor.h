@@ -58,9 +58,9 @@ private:
 
     void applyPreset (int index);
 
-    LoudnessMeter m_loudnessMeter;
-    PeakMeter m_peakMeter;
-    StereoAndTonalAnalyzer m_stereoAnalyzer;
+    Dsp::LoudnessMeter m_loudnessMeter;
+    Dsp::PeakMeter m_peakMeter;
+    Dsp::StereoAndTonalAnalyzer m_stereoAnalyzer;
 
     Measurements m_measurements;
 

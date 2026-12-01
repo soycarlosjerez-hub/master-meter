@@ -15,10 +15,10 @@ const MasterMeterAudioProcessor::PresetInfo MasterMeterAudioProcessor::presets[5
 
 MasterMeterAudioProcessor::MasterMeterAudioProcessor()
      : AudioProcessor (AudioProcessor::BusesProperties()
-                            .withInput  (AudioChannelSet::stereo(), true)
-                            .withInput  (AudioChannelSet::mono(), true)
-                            .withOutput (AudioChannelSet::stereo(), true)
-                            .withOutput (AudioChannelSet::mono(), true)
+                            .withInput  ("Input", AudioChannelSet::stereo(), true)
+                            .withInput  ("Input", AudioChannelSet::mono(), true)
+                            .withOutput ("Output", AudioChannelSet::stereo(), true)
+                            .withOutput ("Output", AudioChannelSet::mono(), true)
                         ),
        m_apvts (*this, nullptr, "params", createParameterLayout())
 {
@@ -144,7 +144,7 @@ void MasterMeterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBu
         if (channelCount > 1) spectrumData[1] = buffer.getReadPointer (1);
         auto mag = m_stereoAnalyzer.getSpectrum (spectrumData, numSamples, channelCount);
         m_measurements.spectrum.clear();
-        m_measurements.addArray (mag.data(), static_cast<int> (mag.size()));
+        m_measurements.spectrum.addArray (mag.data(), static_cast<int> (mag.size()));
     }
 
     m_measurements.hasAudio = (numSamples > 0);
