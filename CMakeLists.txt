@@ -35,6 +35,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE")
         PLUGIN_CODE    "MaMe"
         IS_SYNTH       false
         VST3_CAN_REPLACE_VST2  false
+        FORMATS        VST3
     )
 
     target_sources(MasterMeter PRIVATE ${MASTER_PLUGIN_SOURCES} ${MASTER_DSP_SOURCES})
