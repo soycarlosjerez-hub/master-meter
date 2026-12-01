@@ -21,19 +21,26 @@ MasterMeterEditor::MasterMeterEditor (MasterMeterAudioProcessor& p)
         m_viewButtons[i].editor = this;
         m_viewButtons[i].viewIndex = i;
         m_viewButtons[i].setButtonText (viewNames[i]);
-        m_viewButtons[i].setToggleState (i == m_view, sendNotification);
+        m_viewButtons[i].setToggleState (i == 1, sendNotification);
         addAndMakeVisible (m_viewButtons[i]);
     }
 
     // Auto-reset checkbox
     m_autoResetBox.setButtonText ("Auto reset");
     m_autoResetBox.setClickingTogglesState (true);
+    m_autoResetBox.setToggleState (true, sendNotification);
     addAndMakeVisible (m_autoResetBox);
+
+    // Connect auto-reset checkbox to processor
+    m_autoResetBox.onClick = [this] {
+        m_processor.setAutomatedReset (m_autoResetBox.getToggleState());
+    };
 
     // Start timer at 30 Hz
     startTimer (33);
 
-    setView (1);
+    // Default size: Standard view
+    setSize (520, 420);
 }
 
 MasterMeterEditor::~MasterMeterEditor()
@@ -50,11 +57,10 @@ void MasterMeterEditor::setView (int viewIndex)
     }
 
     switch (viewIndex) {
-        case 0:  setSize (220, 90); break;
+        case 0:  setSize (220, 90);  break;
         case 1:  setSize (520, 420); break;
         case 2:  setSize (520, 540); break;
     }
-    resized();
 }
 
 void MasterMeterEditor::timerCallback()
@@ -82,9 +88,6 @@ void MasterMeterEditor::timerCallback()
     m_toleranceLU = m_apvts->getRawParameterValue ("toleranceLU")->load();
     m_tpLimitDBTP = m_apvts->getRawParameterValue ("tpLimitdBTP")->load();
     m_presetIndex = static_cast<int> (m_apvts->getRawParameterValue ("preset")->load());
-
-    // Update checkbox
-    m_autoResetBox.setToggleState (m_processor.getAutomatedReset(), sendNotification);
 
     // Smoothed values
     m_shortTermLUFS.update();
@@ -340,7 +343,7 @@ void MasterMeterEditor::paintMinimal (juce::Graphics& g)
 
     float tpDb = m_truePeak.get() > 0.0001f ? 20.0f * std::log10 (m_truePeak.get()) : -100.0f;
     r.removeFromTop (rowH);
-    g.drawText ("TP: " + peakDbToString (tpDb) + " dB   Corr: " +
+    g.drawText ("TP: " + peakDbToString (tpDb) + "   Corr: " +
                 String (m_correlation.get(), 3),
                 r, juce::Justification::left);
 }
@@ -415,20 +418,6 @@ void MasterMeterEditor::paintStandard (juce::Graphics& g)
         r.removeFromTop (4);
         drawTonalBars (g, r.getX(), r.getY(), r.getWidth(), r.getHeight());
     }
-
-    // Buttons
-    auto btnR = mainArea;
-    btnR.removeFromTop (btnR.getHeight() - 26);
-    float btnW = 60, btnGap = 5;
-    float totalBtnW = 3 * btnW + 2 * btnGap;
-    float startX = getLocalBounds().getWidth() / 2.0f - totalBtnW / 2.0f;
-
-    for (int i = 0; i < 3; i++) {
-        m_viewButtons[i].setBounds ((int) startX, 22, (int) btnW, 20);
-    }
-    m_resetButton.setBounds ((int) (startX + 3 * btnW + 3 * btnGap), 22, 24, 20);
-    m_autoResetBox.setBounds ((int) (startX + 3 * btnW + 3 * btnGap + 28), 22, 100, 20);
-    m_autoResetBox.setToggleState (m_processor.getAutomatedReset(), juce::sendNotification);
 }
 
 // ─── paint: Precision ──────────────────────────────────────
@@ -437,7 +426,7 @@ void MasterMeterEditor::paintPrecision (juce::Graphics& g)
 {
     paintStandard (g);
 
-    auto& mainArea = getLocalBounds().reduced (8);
+    auto mainArea = getLocalBounds().reduced (8);
     mainArea.removeFromTop (22);
 
     auto& meas = m_processor.getMeasurements();
@@ -473,4 +462,25 @@ void MasterMeterEditor::paint (juce::Graphics& g)
     }
 }
 
-void MasterMeterEditor::resized() {}
+void MasterMeterEditor::resized()
+{
+    // ── Control bar at the very bottom (buttons + auto-reset) ──
+    auto b = getLocalBounds();
+    const int controlBarHeight = 30;
+    auto controlBar = b.withHeight (controlBarHeight).withTrimmedTop (b.getHeight() - controlBarHeight);
+
+    float btnW = 60.0f, btnGap = 5.0f;
+    float totalBtnW = 3.0f * btnW + 2.0f * btnGap;
+    float startX = static_cast<float> (controlBar.getX()) + (controlBar.getWidth() - totalBtnW) * 0.5f;
+
+    for (int i = 0; i < 3; i++) {
+        m_viewButtons[i].setBounds (static_cast<int> (startX) + i * static_cast<int> (btnW + btnGap),
+                                    controlBar.getY(),
+                                    static_cast<int> (btnW),
+                                    controlBar.getHeight());
+    }
+
+    int resetBtnX = static_cast<int> (startX + 3.0f * btnW + 3.0f * btnGap);
+    m_resetButton.setBounds (resetBtnX, controlBar.getY(), 24, controlBar.getHeight());
+    m_autoResetBox.setBounds (resetBtnX + 28, controlBar.getY(), 100, controlBar.getHeight());
+}
