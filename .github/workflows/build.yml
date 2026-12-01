@@ -25,16 +25,16 @@ jobs:
         Rename-Item "$env:GITHUB_WORKSPACE/JUCE-8.0.6" JUCE
 
     - name: Configure CMake
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{matrix.config}}
+      run: cmake -B build -DCMAKE_BUILD_TYPE=${{matrix.config}}
 
     - name: Build
-      run: cmake --build ${{github.workspace}}/build --config ${{matrix.config}} --target MasterMeter
+      run: cmake --build build --config ${{matrix.config}} --target MasterMeter
 
     - name: Upload VST3 artifact
       uses: actions/upload-artifact@v4
       with:
         name: MasterMeter_VST3
-        path: ${{github.workspace}}/build/MasterMeter_artefacts/Release/VST3/MasterMeter.vst3
+        path: build/MasterMeter_artefacts/Release/VST3/MasterMeter.vst3
 
   tests:
     runs-on: ubuntu-latest
@@ -44,7 +44,7 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y g++ cmake make
+        sudo apt-get install -y g++ cmake make unzip
 
     - name: Download JUCE for tests
       run: |
@@ -52,9 +52,10 @@ jobs:
         unzip -q JUCE.zip
         mv JUCE-8.0.6 JUCE
 
-    - name: Build and run tests
+    - name: Configure and build tests
       run: |
-        mkdir tests_build && cd tests_build
-        cmake -DCMAKE_BUILD_TYPE=Debug ..
-        cmake --build . --target MasterMeter_tests
-        ./MasterMeter_tests
+        cmake -B tests_build -DCMAKE_BUILD_TYPE=Debug
+        cmake --build tests_build --target MasterMeter_tests
+
+    - name: Run tests
+      run: ./tests_build/MasterMeter_tests
