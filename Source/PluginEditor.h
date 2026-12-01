@@ -17,7 +17,7 @@ public:
 
 private:
     MasterMeterAudioProcessor& m_processor;
-    juce::AudioProcessorValueTreeState m_apvts;
+    juce::AudioProcessorValueTreeState* m_apvts;
     int m_view = 1; // 0=Minimal, 1=Standard, 2=Precision
 
     // Smoothed values (30 Hz smoothing filter)

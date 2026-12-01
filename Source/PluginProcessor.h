@@ -9,8 +9,8 @@ public:
     MasterMeterAudioProcessor();
     ~MasterMeterAudioProcessor() override;
 
-    void prepareToRender (juce::RsampleParameters) override;
-    void releaseResources (juce::RsampleParameters) override;
+    void prepareToRender (juce::AudioProcessor::RenderParameters) override;
+    void releaseResources (juce::AudioProcessor::RenderParameters) override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     bool isBusesLayoutSupported (const juce::AudioProcessor::BusesLayout& layouts) const override;
 

@@ -7,7 +7,7 @@ using namespace juce;
 MasterMeterEditor::MasterMeterEditor (MasterMeterAudioProcessor& p)
     : AudioProcessorEditor (&p), m_processor (p)
 {
-    m_apvts = m_processor.getAPVTS();
+    m_apvts = &m_processor.getAPVTS();
 
     setOpaque (true);
 
@@ -76,10 +76,10 @@ void MasterMeterEditor::timerCallback()
     }
 
     // Parameters
-    m_targetLUFS = m_apvts.getRawParameterValue ("targetLUFS")->load();
-    m_toleranceLU = m_apvts.getRawParameterValue ("toleranceLU")->load();
-    m_tpLimitDBTP = m_apvts.getRawParameterValue ("tpLimitdBTP")->load();
-    m_presetIndex = static_cast<int> (m_apvts.getRawParameterValue ("preset")->load());
+    m_targetLUFS = m_apvts->getRawParameterValue ("targetLUFS")->load();
+    m_toleranceLU = m_apvts->getRawParameterValue ("toleranceLU")->load();
+    m_tpLimitDBTP = m_apvts->getRawParameterValue ("tpLimitdBTP")->load();
+    m_presetIndex = static_cast<int> (m_apvts->getRawParameterValue ("preset")->load());
 
     // Update checkbox
     m_autoResetBox.setState (static_cast<int> (m_processor.getAutomatedReset()));

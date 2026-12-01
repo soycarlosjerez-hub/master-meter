@@ -72,7 +72,7 @@ MasterMeterAudioProcessor::~MasterMeterAudioProcessor()
 {
 }
 
-void MasterMeterAudioProcessor::prepareToRender (juce::RsampleParameters parameters)
+void MasterMeterAudioProcessor::prepareToRender (juce::AudioProcessor::RenderParameters parameters)
 {
     m_sampleRate = parameters.sampleRate;
     m_loudnessMeter.setSampleRate (m_sampleRate);
@@ -81,7 +81,7 @@ void MasterMeterAudioProcessor::prepareToRender (juce::RsampleParameters paramet
     m_isPlaying = false;
 }
 
-void MasterMeterAudioProcessor::releaseResources (juce::RsampleParameters)
+void MasterMeterAudioProcessor::releaseResources (juce::AudioProcessor::RenderParameters)
 {
 }
 
@@ -96,7 +96,7 @@ bool MasterMeterAudioProcessor::isBusesLayoutSupported (const BusesLayout& layou
 
 void MasterMeterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
 {
-    ScopedNoDenormals noDenormals;
+    juce::ScopedDenormalBlocker noDenormals;
 
     int numSamples = buffer.getNumSamples();
     int numChannels = buffer.getNumChannels();
