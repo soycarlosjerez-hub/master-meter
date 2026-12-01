@@ -6,15 +6,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-include(FetchContent)
-
-FetchContent_Declare(
-  juce
-  GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-  GIT_TAG        juce-8.0.6
-)
-
-FetchContent_MakeAvailable(juce)
+# ---- JUCE via add_subdirectory (stable for CI) ----
+add_subdirectory(JUCE)
 
 set(MASTER_PLUGIN_SOURCES
     Source/PluginProcessor.cpp
