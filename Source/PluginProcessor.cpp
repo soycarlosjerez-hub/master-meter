@@ -1,4 +1,3 @@
-#define _USE_MATH_DEFINES
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -251,6 +250,75 @@ MasterMeterAudioProcessor::createParameterLayout()
 juce::AudioProcessorEditor* MasterMeterAudioProcessor::createEditor ()
 {
     return new MasterMeterEditor (*this);
+}
+
+const juce::String MasterMeterAudioProcessor::getName() const
+{
+    return juce::String (AudioProcessor::getPluginName());
+}
+
+double MasterMeterAudioProcessor::getTailLengthSeconds() const
+{
+    return 0.0;
+}
+
+bool MasterMeterAudioProcessor::acceptsMidi() const
+{
+    return false;
+}
+
+bool MasterMeterAudioProcessor::producesMidi() const
+{
+    return false;
+}
+
+bool MasterMeterAudioProcessor::hasEditor() const
+{
+    return true;
+}
+
+int MasterMeterAudioProcessor::getNumPrograms()
+{
+    return 5;  // number of presets
+}
+
+int MasterMeterAudioProcessor::getCurrentProgram()
+{
+    return static_cast<int> (m_apvts.getRawParameterValue ("preset")->load());
+}
+
+void MasterMeterAudioProcessor::setCurrentProgram (int index)
+{
+    m_apvts.getParameter ("preset")->setValueNotifyingHost (static_cast<float> (index));
+}
+
+const juce::String MasterMeterAudioProcessor::getProgramName (int index)
+{
+    if (index < 0 || index >= 5) return juce::String();
+    return juce::String (presets[index].name);
+}
+
+void MasterMeterAudioProcessor::changeProgramName (int, const juce::String&)
+{
+    // Presets are read-only
+}
+
+void MasterMeterAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
+{
+    std::unique_ptr<juce::XmlElement> xml (m_apvts.state.createXml());
+    if (xml.get() != nullptr) {
+        xml->setAttribute ("version", getVersion());
+        xml->toBinary (destData);
+    }
+}
+
+void MasterMeterAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
+{
+    juce::OwnedArray<juce::XmlElement> xmls;
+    juce::parseXmlData (data, sizeInBytes, xmls);
+    if (xmls.size() > 0) {
+        m_apvts.replaceState (std::unique_ptr<juce::XmlElement> (xmls[0]));
+    }
 }
 
 AudioProcessor* JUCE_CALLTYPE createPluginFilter()

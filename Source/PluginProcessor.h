@@ -44,6 +44,20 @@ public:
 
     juce::AudioProcessorEditor* createEditor () override;
 
+    // JUCE 8 required overrides
+    const juce::String getName() const override;
+    double getTailLengthSeconds() const override;
+    bool acceptsMidi() const override;
+    bool producesMidi() const override;
+    bool hasEditor() const override;
+    int getNumPrograms() override;
+    int getCurrentProgram() override;
+    void setCurrentProgram (int index) override;
+    const juce::String getProgramName (int index) override;
+    void changeProgramName (int index, const juce::String& newName) override;
+    void getStateInformation (juce::MemoryBlock& destData) override;
+    void setStateInformation (const void* data, int sizeInBytes) override;
+
     // Presets
     struct PresetInfo {
         double targetLUFS;
