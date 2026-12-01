@@ -175,7 +175,7 @@ void MasterMeterEditor::drawLufsBar (juce::Graphics& g, float x, float y, float 
 
     // Background bar
     g.setColour (juce::Colour (0xFF222233));
-    g.fillRect (static_cast<int>(x) + 5, static_cast<int>(y) + 50, static_cast<int>(w) - 10, 2);
+    g.fillRect (static_cast<int>(x) + 5, static_cast<int>(y + h) - 14, static_cast<int>(w) - 10, 2);
 
     // Target zone highlight
     float dbMin = -60.0f, dbMax = 0.0f;
@@ -186,11 +186,12 @@ void MasterMeterEditor::drawLufsBar (juce::Graphics& g, float x, float y, float 
     float tzL = dbToX (target + tol);
     float tzR = dbToX (target - tol);
     g.setColour (juce::Colour (0x4400cc88));
-    g.fillRect (std::min (tzL, tzR), y + 40, std::abs (tzR - tzL), 22);
+    g.fillRect (static_cast<int>(std::min (tzL, tzR)), static_cast<int>(y + h) - 62,
+                static_cast<int>(std::abs (tzR - tzL)), 40);
 
     // Target line
     g.setColour (juce::Colour (0x8800cc88));
-    g.fillRect (dbToX (target), y + 30, 1, 42);
+    g.fillRect (static_cast<int>(dbToX (target)), static_cast<int>(y + h) - 62, 2, 40);
 
     // ST marker
     if (isFiniteVal (st) && st > -60.0f && st < 0.0f) {
@@ -202,7 +203,7 @@ void MasterMeterEditor::drawLufsBar (juce::Graphics& g, float x, float y, float 
         else
             col = juce::Colour (0xFFff3333); // red
         g.setColour (col);
-        g.fillRect (dbToX (st), y + 30, 2, 42);
+        g.fillRect (static_cast<int>(dbToX (st)), static_cast<int>(y + h) - 62, 2, 40);
     }
 
     // Scale labels
@@ -232,7 +233,7 @@ void MasterMeterEditor::drawPeakMeter (juce::Graphics& g, float x, float y, floa
     if (isFiniteVal (sp)) {
         float dbSp = sp > 0.0001f ? 20.0f * std::log10 (sp) : -60.0f;
         if (dbSp > -60.0f && dbSp < 0.0f) {
-            float py = y + h * (1.0f - (dbSp + 60.0f) / 60.0f);
+            float py = static_cast<float>(static_cast<int>(y) + static_cast<int>(h) - static_cast<int>(h * (1.0f - (dbSp + 60.0f) / 60.0f)));
             g.setColour (juce::Colour (0xFF00cc88));
             g.fillRect (static_cast<int>(x + 5), static_cast<int>(py), static_cast<int>(w - 10), 2);
         }
@@ -242,7 +243,7 @@ void MasterMeterEditor::drawPeakMeter (juce::Graphics& g, float x, float y, floa
     if (isFiniteVal (tp)) {
         float dbTp = tp > 0.0001f ? 20.0f * std::log10 (tp) : -60.0f;
         if (dbTp > -60.0f && dbTp < 0.0f) {
-            float py = y + h * (1.0f - (dbTp + 60.0f) / 60.0f);
+            float py = static_cast<float>(static_cast<int>(y) + static_cast<int>(h) - static_cast<int>(h * (1.0f - (dbTp + 60.0f) / 60.0f)));
             g.setColour (juce::Colour (0xFFffaa00));
             g.fillRect (static_cast<int>(x + 5), static_cast<int>(py), static_cast<int>(w - 10), 2);
         }
@@ -264,17 +265,17 @@ void MasterMeterEditor::drawPeakMeter (juce::Graphics& g, float x, float y, floa
 
 void MasterMeterEditor::drawVectorscope (juce::Graphics& g, float x, float y, float w, float h)
 {
-    float cx = static_cast<float> (static_cast<int>(x) + static_cast<int>(w) / 2);
-    float cy = static_cast<float> (static_cast<int>(y) + static_cast<int>(h) / 2);
-    float r = std::min (w, h) * 0.35f;
+    int cx = static_cast<int>(x) + static_cast<int>(w) / 2;
+    int cy = static_cast<int>(y) + static_cast<int>(h) / 2;
+    int r = std::min (w, h) / 2 * 7 / 10; // 0.35f * 2 = 0.7
 
     // Background
     g.setColour (juce::Colour (0xFF222233));
-    g.fillEllipse (static_cast<int>(cx - r), static_cast<int>(cy - r), static_cast<int>(r * 2), static_cast<int>(r * 2));
+    g.fillEllipse (cx - r, cy - r, r * 2, r * 2);
 
     // Circle border
     g.setColour (juce::Colour (0xFF404060));
-    g.drawEllipse (static_cast<int>(cx - r), static_cast<int>(cy - r), static_cast<int>(r * 2), static_cast<int>(r * 2), 1.0f);
+    g.drawEllipse (cx - r, cy - r, r * 2, r * 2, 1.0f);
 
     // Axes
     g.setColour (juce::Colour (0xFF303050));
@@ -285,19 +286,19 @@ void MasterMeterEditor::drawVectorscope (juce::Graphics& g, float x, float y, fl
     if (isFiniteVal (m_correlation.load()) && isFiniteVal (m_stereoWidth.load())) {
         float corr = m_correlation.load();
         float width = m_stereoWidth.load();
-        float dotX = cx + corr * r * 0.5f;
-        float dotY = cy - width * r * 0.5f;
+        int dotX = cx + static_cast<int>(corr * r * 0.5f);
+        int dotY = cy - static_cast<int>(width * r * 0.5f);
 
         g.setColour (juce::Colour (0xFF00cc88));
-        g.fillEllipse (static_cast<int>(dotX - 3), static_cast<int>(dotY - 3), 6, 6);
+        g.fillEllipse (dotX - 3, dotY - 3, 6, 6);
     }
 
     // Labels
     g.setColour (juce::Colour (0xFF888888));
     g.setFont (9.0f);
     g.drawText ("M", cx, cy - r - 8, 12, 12, juce::Justification::centred);
-    g.drawText ("-1", static_cast<int>(cx - r) - 12, static_cast<int>(cy - 4), 12, 12, juce::Justification::right);
-    g.drawText ("+1", static_cast<int>(cx + r) + 2, static_cast<int>(cy - 4), 12, 12, juce::Justification::left);
+    g.drawText ("-1", cx - r - 12, cy - 4, 12, 12, juce::Justification::right);
+    g.drawText ("+1", cx + r + 2, cy - 4, 12, 12, juce::Justification::left);
 }
 
 void MasterMeterEditor::drawSpectrum (juce::Graphics& g, float x, float y, float w, float h)
@@ -325,7 +326,7 @@ void MasterMeterEditor::drawSpectrum (juce::Graphics& g, float x, float y, float
         float mag = m_spectrum[bin].load();
         if (isFiniteVal (mag) && mag > 0 && maxMag > 0.0001f) {
             float norm = mag / maxMag;
-            float barH = norm * h * 0.9f;
+            int barH = static_cast<int>(norm * h * 0.9f);
 
             juce::Colour col;
             if (norm < 0.5f)
@@ -336,7 +337,7 @@ void MasterMeterEditor::drawSpectrum (juce::Graphics& g, float x, float y, float
                 col = juce::Colour (0xFFff3333);
 
             g.setColour (col);
-            g.fillRect (static_cast<int>(x) + i, static_cast<int>(y + h) - static_cast<int>(barH), 1, static_cast<int>(barH));
+            g.fillRect (static_cast<int>(x) + i, static_cast<int>(y + h) - barH, 1, barH);
         }
     }
 
@@ -354,34 +355,34 @@ void MasterMeterEditor::drawTonalBars (juce::Graphics& g, float x, float y, floa
 
     for (int i = 0; i < 4; i++) {
         float db = m_tonalBalance[i].load();
-        float cy = static_cast<float> (static_cast<int>(y) + i * static_cast<int>(h / 4) + static_cast<int>(h * 0.06f));
-        float barH = h * 0.13f;
+        int cy = static_cast<int>(y) + i * (static_cast<int>(h) / 4) + static_cast<int>(h * 0.06f);
+        int barH = static_cast<int>(h * 0.13f);
 
         // Label
         g.setColour (juce::Colour (0xFF888888));
         g.setFont (10.0f);
-        g.drawText (bands[i].label, static_cast<int>(x), static_cast<int>(cy - barH * 0.3f),
-                    static_cast<int>(w * 0.2f), static_cast<int>(barH), juce::Justification::right);
+        g.drawText (bands[i].label, static_cast<int>(x), cy - barH / 2,
+                    static_cast<int>(w * 0.2f), barH, juce::Justification::right);
 
         // Value
         g.setColour (juce::Colour (0xFFcccccc));
         g.drawText (isFiniteVal (db) ? juce::String (static_cast<int> (db)) + " dB" : "---",
-                    static_cast<int>(x + w * 0.22f), static_cast<int>(cy - barH * 0.3f),
-                    static_cast<int>(w * 0.15f), static_cast<int>(barH), juce::Justification::left);
+                    static_cast<int>(x + w * 0.22f), cy - barH / 2,
+                    static_cast<int>(w * 0.15f), barH, juce::Justification::left);
 
         // Bar background
-        float barX = x + w * 0.4f;
-        float barW = w * 0.55f;
+        int barX = static_cast<int>(x + w * 0.4f);
+        int barW = static_cast<int>(w * 0.55f);
         g.setColour (juce::Colour (0xFF2a2a3e));
-        g.fillRect (static_cast<int>(barX), static_cast<int>(cy), static_cast<int>(barW), static_cast<int>(barH));
+        g.fillRect (barX, cy, barW, barH);
 
         // Bar fill
         if (isFiniteVal (db)) {
-            float fillW = barW * std::max (0.0f, std::min (1.0f, (db + 60.0f) / 60.0f));
+            int fillW = static_cast<int>(barW * std::max (0.0f, std::min (1.0f, (db + 60.0f) / 60.0f)));
             bool inRange = m_processor.getMeasurements().tonalInRange[i];
             juce::Colour col = inRange ? juce::Colour (0xFF00cc88) : juce::Colour (0xFFff3333);
             g.setColour (col);
-            g.fillRect (static_cast<int>(barX), static_cast<int>(cy), static_cast<int>(fillW), static_cast<int>(barH));
+            g.fillRect (barX, cy, fillW, barH);
         }
     }
 }
@@ -397,22 +398,22 @@ void MasterMeterEditor::resized()
 
     // Calculate button widths based on available space
     int numButtons = 5; // 3 view + 1 reset + 1 autoReset
-    float btnAreaWidth = static_cast<float> (controlBar.getWidth() - 20);
-    float btnW = btnAreaWidth / static_cast<float> (numButtons);
+    int btnAreaWidth = controlBar.getWidth() - 20;
+    int btnW = btnAreaWidth / numButtons;
 
-    int x = static_cast<int> (b.getX() + 10);
+    int x = static_cast<int> (b.getX()) + 10;
     int btnY = controlBar.getY();
     int btnH = controlBar.getHeight();
 
-    m_viewButtons[0].setBounds (x, btnY, static_cast<int> (btnW * 1.2f), btnH);
-    x += static_cast<int> (btnW * 1.2f) + 5;
-    m_viewButtons[1].setBounds (x, btnY, static_cast<int> (btnW * 1.2f), btnH);
-    x += static_cast<int> (btnW * 1.2f) + 5;
-    m_viewButtons[2].setBounds (x, btnY, static_cast<int> (btnW * 1.2f), btnH);
-    x += static_cast<int> (btnW * 1.2f) + 5;
+    m_viewButtons[0].setBounds (x, btnY, btnW * 12 / 10, btnH);
+    x += btnW * 12 / 10 + 5;
+    m_viewButtons[1].setBounds (x, btnY, btnW * 12 / 10, btnH);
+    x += btnW * 12 / 10 + 5;
+    m_viewButtons[2].setBounds (x, btnY, btnW * 12 / 10, btnH);
+    x += btnW * 12 / 10 + 5;
 
-    m_resetButton.setBounds (x, btnY, static_cast<int> (btnW * 0.8f), btnH);
-    x += static_cast<int> (btnW * 0.8f) + 5;
+    m_resetButton.setBounds (x, btnY, btnW * 8 / 10, btnH);
+    x += btnW * 8 / 10 + 5;
 
-    m_autoResetBox.setBounds (x, btnY, static_cast<int> (btnW * 1.8f), btnH);
+    m_autoResetBox.setBounds (x, btnY, btnW * 18 / 10, btnH);
 }
