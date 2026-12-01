@@ -18,11 +18,11 @@ jobs:
 
     - name: Download JUCE
       run: |
-        $url = "https://github.com/juce-framework/JUCE/archive/refs/tags/juce-8.0.6.zip"
+        $url = "https://github.com/juce-framework/JUCE/archive/refs/tags/8.0.6.zip"
         $dest = "$env:GITHUB_WORKSPACE/JUCE.zip"
         Invoke-WebRequest -Uri $url -OutFile $dest
         Expand-Archive -Path $dest -DestinationPath "$env:GITHUB_WORKSPACE" -Force
-        Rename-Item "$env:GITHUB_WORKSPACE/JUCE-juce-8.0.6" JUCE
+        Rename-Item "$env:GITHUB_WORKSPACE/JUCE-8.0.6" JUCE
 
     - name: Configure CMake
       run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{matrix.config}}
@@ -48,9 +48,9 @@ jobs:
 
     - name: Download JUCE for tests
       run: |
-        wget -q https://github.com/juce-framework/JUCE/archive/refs/tags/juce-8.0.6.zip -O JUCE.zip
+        wget -q https://github.com/juce-framework/JUCE/archive/refs/tags/8.0.6.zip -O JUCE.zip
         unzip -q JUCE.zip
-        mv JUCE-juce-8.0.6 JUCE
+        mv JUCE-8.0.6 JUCE
 
     - name: Build and run tests
       run: |
