@@ -306,7 +306,7 @@ void MasterMeterAudioProcessor::changeProgramName (int, const juce::String&)
 void MasterMeterAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = m_apvts.copyState();
-    juce::String text = state.createXml()->toString (juce::XmlElement::TextFormat().withNewLines());
+    juce::String text = state.createXml()->toString ();
     destData.append (text.toUTF8(), text.getNumBytesAsUTF8());
 }
 
