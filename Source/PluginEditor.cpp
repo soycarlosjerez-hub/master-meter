@@ -38,7 +38,7 @@ MasterMeterEditor::MasterMeterEditor (MasterMeterAudioProcessor& p)
     m_autoResetBox.setButtonText ("Auto Rst");
     m_autoResetBox.setClickingTogglesState (true);
     m_autoResetAttachment.reset (new juce::AudioProcessorValueTreeState::ButtonAttachment (
-        m_apvts->state, "autoReset", m_autoResetBox));
+        *m_apvts, "autoReset", m_autoResetBox));
     addAndMakeVisible (m_autoResetBox);
 
     startTimer (33); // ~30 FPS
