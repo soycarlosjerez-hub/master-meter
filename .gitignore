@@ -1,0 +1,11 @@
+# JUCE - se descarga en CI
+JUCE/
+JUCE.zip
+
+# Build output
+build/
+tests_build/
+
+# OS
+.DS_Store
+Thumbs.db

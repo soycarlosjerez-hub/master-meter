@@ -27,14 +27,25 @@ jobs:
     - name: Configure CMake
       run: cmake -B build -DCMAKE_BUILD_TYPE=${{matrix.config}}
 
-    - name: Build
-      run: cmake --build build --config ${{matrix.config}} --target MasterMeter
+    - name: Build (all targets including VST3)
+      run: cmake --build build --config Release
+
+    - name: Find VST3 bundle
+      run: |
+        Write-Host "Searching for .vst3 files..."
+        Get-ChildItem -Path build -Recurse -Filter "*.vst3" -ErrorAction SilentlyContinue | Select-Object FullName, Length | Format-Table -AutoSize
+        if ((Get-ChildItem -Path build -Recurse -Filter "*.vst3" -ErrorAction SilentlyContinue).Count -eq 0) {
+          Write-Host "No .vst3 found. Listing build directory structure:"
+          Get-ChildItem -Path build -Directory | Select-Object FullName
+        }
+      shell: pwsh
 
     - name: Upload VST3 artifact
       uses: actions/upload-artifact@v4
       with:
         name: MasterMeter_VST3
-        path: build/MasterMeter_artefacts/Release/VST3/MasterMeter.vst3
+        path: build/**/MasterMeter*.vst3
+        if-no-files-found: warn
 
   tests:
     runs-on: ubuntu-latest
